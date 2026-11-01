@@ -10,4 +10,6 @@ while [ -L "$SCRIPT" ]; do
   esac
 done
 ROOT=$(CDPATH= cd -- "$(dirname -- "$SCRIPT")/.." && pwd)
-exec "$ROOT/.venv/bin/python" -m telegram_native "$@"
+# Import the package from the checkout, not the caller's directory: -P drops the current
+# directory from sys.path, so the CLI works from anywhere and cannot be shadowed by a local file.
+PYTHONPATH="$ROOT${PYTHONPATH:+:$PYTHONPATH}" exec "$ROOT/.venv/bin/python" -P -m telegram_native "$@"
